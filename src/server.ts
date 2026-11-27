@@ -21,7 +21,9 @@ import { byName, costByDepartment, headcount, joinedIn, leftIn, periodsOf } from
 import {
   biggestCustomers,
   cashByBankAccount,
+  momRevenueGrowth,
   overdueReceivables,
+  reconcileTopCustomers,
   salesInvoicedIn,
   spendByAccountIn,
   type Money,
@@ -124,16 +126,26 @@ function sendHtml(res: http.ServerResponse, status: number, html: string): void 
   res.end(html);
 }
 
-function buildFinanceData(store: Store, now: Date) {
+function buildFinanceData(store: Store, now: Date, compareYm?: string) {
   const fin = store.finance;
   const { today, thisMonth, lastMonth } = periodsOf(now);
+  const priorPeriod = compareYm && /^\d{4}-\d{2}$/.test(compareYm) ? compareYm : lastMonth;
   const cash = cashByBankAccount(fin.bankTransactions, fin.accounts);
   const revThis = salesInvoicedIn(fin.invoices, thisMonth);
-  const revLast = salesInvoicedIn(fin.invoices, lastMonth);
+  const revLast = salesInvoicedIn(fin.invoices, priorPeriod);
   const overdue = overdueReceivables(fin.invoices, today);
   const spend = spendByAccountIn(fin.invoices, fin.accounts, lastMonth);
   const customers = biggestCustomers(fin.invoices, fin.parties, 5);
   const partyMap = new Map(fin.parties.map((p) => [p.id, p.name]));
+  const baseCurrency = fin.invoices[0]?.currency ?? "GBP";
+  const momGrowth = momRevenueGrowth(fin.invoices, thisMonth, priorPeriod, baseCurrency);
+  const reconciliation = reconcileTopCustomers(fin.invoices, fin.parties, fin.bankTransactions, 3, baseCurrency);
+  const salesOutstanding = fin.invoices
+    .filter((i) => i.kind === "sales" && i.status !== "void" && i.status !== "draft")
+    .reduce((s, i) => s + i.outstanding, 0);
+  const purchaseOutstanding = fin.invoices
+    .filter((i) => i.kind === "purchase" && i.status !== "void" && i.status !== "draft")
+    .reduce((s, i) => s + i.outstanding, 0);
 
   const salesInvoices = fin.invoices
     .filter((inv) => inv.kind === "sales" && inv.status !== "void" && inv.status !== "draft")
@@ -173,8 +185,16 @@ function buildFinanceData(store: Store, now: Date) {
     })),
     invoiced: {
       thisMonth: { period: thisMonth, count: revThis.count, total: moneyToObj(revThis.total) },
-      lastMonth: { period: lastMonth, count: revLast.count, total: moneyToObj(revLast.total) },
+      lastMonth: { period: priorPeriod, count: revLast.count, total: moneyToObj(revLast.total) },
+      momGrowth,
     },
+    outstandingSummary: {
+      currency: baseCurrency,
+      sales: salesOutstanding,
+      purchase: purchaseOutstanding,
+      total: salesOutstanding + purchaseOutstanding,
+    },
+    reconciliation,
     overdueReceivables: {
       total: moneyToObj(overdue.total),
       count: overdue.invoices.length,
@@ -257,6 +277,8 @@ function buildHealthData(store: Store) {
     connectors: {
       finance: {
         source: store.finance.source ?? "sage",
+        organizationId: process.env.SAGE_BUSINESS_ID || "biz-halden-uk",
+        baseCurrency: store.finance.invoices[0]?.currency ?? "GBP",
         status: "ok",
         totalRecords: finTotal,
         breakdown: {
@@ -683,7 +705,8 @@ function renderHtmlApp(): string {
           </div>
           <div class="py-3">
             <div class="text-3xl font-extrabold text-slate-900 tracking-tight font-mono-code">\${esc(fmtMoneyMap(fin.invoiced.thisMonth.total))}</div>
-            <div class="flex items-center gap-2 mt-1.5">
+            <div class="flex flex-wrap items-center gap-2 mt-1.5">
+              <span class="px-1.5 py-0.5 rounded font-mono-code text-[11px] font-bold \${fin.invoiced?.momGrowth?.growthPct === null ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'}">\${esc(fin.invoiced?.momGrowth?.display ?? 'N/A')}</span>
               <span class="text-[12px] text-slate-500">vs \${esc(fmtMoneyMap(fin.invoiced.lastMonth.total))} (\${esc(fin.invoiced.lastMonth.period)})</span>
             </div>
           </div>
@@ -866,16 +889,28 @@ function renderHtmlApp(): string {
               <tr class="border-b border-slate-200/70 text-[10px] font-mono-code text-slate-400 uppercase">
                 <th class="py-2 pr-2">Customer</th>
                 <th class="py-2 px-2 text-right">Invoiced</th>
-                <th class="py-2 pl-2 text-right">Outstanding</th>
+                <th class="py-2 px-2 text-right">Outstanding</th>
+                <th class="py-2 pl-2 text-right">Reconciliation</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              \${fin.biggestCustomers.map(c => \`
+              \${fin.biggestCustomers.map(c => {
+                const rec = (fin.reconciliation || []).find(r => r.partyId === c.partyId);
+                const recBadge = !rec
+                  ? '<span class="text-slate-400">—</span>'
+                  : rec.status === 'reconciled'
+                    ? '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-mono-code font-semibold">Reconciled</span>'
+                    : rec.status === 'unallocated_receipt'
+                      ? '<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px] font-mono-code font-semibold" title="' + esc(rec.note) + '">+GBP ' + rec.discrepancy.toLocaleString() + '</span>'
+                      : '<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-mono-code font-semibold" title="' + esc(rec.note) + '">-GBP ' + Math.abs(rec.discrepancy).toLocaleString() + '</span>';
+                return \`
                 <tr>
                   <td class="py-2.5 pr-2 font-semibold text-slate-800">\${esc(c.name)} <span class="text-[10px] text-slate-400 font-mono-code">(\${c.invoices})</span></td>
                   <td class="py-2.5 px-2 text-right font-mono-code font-bold text-slate-900">\${esc(fmtMoneyMap(c.invoiced))}</td>
-                  <td class="py-2.5 pl-2 text-right font-mono-code \${Object.keys(c.outstanding).length ? 'text-rose-600 font-semibold' : 'text-slate-400'}">\${Object.keys(c.outstanding).length ? esc(fmtMoneyMap(c.outstanding)) : 'none'}</td>
-                </tr>\`).join('')}
+                  <td class="py-2.5 px-2 text-right font-mono-code \${Object.keys(c.outstanding).length ? 'text-rose-600 font-semibold' : 'text-slate-400'}">\${Object.keys(c.outstanding).length ? esc(fmtMoneyMap(c.outstanding)) : 'none'}</td>
+                  <td class="py-2.5 pl-2 text-right">\${recBadge}</td>
+                </tr>\`;
+              }).join('')}
             </tbody>
           </table>
         </div>
@@ -1286,7 +1321,7 @@ export async function createServer(): Promise<http.Server> {
     }
 
     if (pathname === "/finance") {
-      sendJson(res, 200, buildFinanceData(store, now));
+      sendJson(res, 200, buildFinanceData(store, now, u.searchParams.get("compareYm") ?? undefined));
       return;
     }
 

@@ -155,3 +155,92 @@ export function sumAll(money: Money): number {
   for (const v of money.values()) s += v;
   return s;
 }
+
+export interface MomGrowthResult {
+  current: number;
+  previous: number;
+  growthPct: number | null;
+  display: string;
+}
+
+export function momRevenueGrowth(
+  invoices: Invoice[],
+  currentYm: string,
+  previousYm: string,
+  currency: string,
+): MomGrowthResult {
+  const current = salesInvoicedIn(invoices, currentYm).total.get(currency) ?? 0;
+  const previous = salesInvoicedIn(invoices, previousYm).total.get(currency) ?? 0;
+  if (previous === 0) {
+    return {
+      current,
+      previous,
+      growthPct: null,
+      display: `N/A (prior period ${currency} 0)`,
+    };
+  }
+  const growthPct = Number((((current - previous) / previous) * 100).toFixed(1));
+  const sign = growthPct > 0 ? "+" : "";
+  return {
+    current,
+    previous,
+    growthPct,
+    display: `${sign}${growthPct}%`,
+  };
+}
+
+export interface CustomerReconciliation {
+  partyId: string;
+  name: string;
+  currency: string;
+  invoiced: number;
+  outstanding: number;
+  settledOnInvoices: number;
+  bankReceiptsMatched: number;
+  discrepancy: number;
+  status: "reconciled" | "unallocated_receipt" | "missing_receipt";
+  note: string;
+}
+
+export function reconcileTopCustomers(
+  invoices: Invoice[],
+  parties: Party[],
+  txns: BankTransaction[],
+  n = 3,
+  currency = "GBP",
+): CustomerReconciliation[] {
+  const receipts = new Map<string, number>();
+  for (const t of txns) {
+    if (t.partyId && t.currency === currency && t.amount > 0) {
+      receipts.set(t.partyId, (receipts.get(t.partyId) ?? 0) + t.amount);
+    }
+  }
+  return biggestCustomers(invoices, parties, n).map((c) => {
+    const invoiced = c.invoiced.get(currency) ?? 0;
+    const outstanding = c.outstanding.get(currency) ?? 0;
+    const settledOnInvoices = invoiced - outstanding;
+    const bankReceiptsMatched = receipts.get(c.partyId) ?? 0;
+    const discrepancy = bankReceiptsMatched - settledOnInvoices;
+    let status: CustomerReconciliation["status"] = "reconciled";
+    let note = "Reconciled";
+    if (discrepancy > 0) {
+      status = "unallocated_receipt";
+      note = `+${currency} ${discrepancy.toLocaleString("en-US")} unallocated/advance receipt`;
+    } else if (discrepancy < 0) {
+      status = "missing_receipt";
+      note = `-${currency} ${Math.abs(discrepancy).toLocaleString("en-US")} settled without matching bank receipt`;
+    }
+    return {
+      partyId: c.partyId,
+      name: c.name,
+      currency,
+      invoiced,
+      outstanding,
+      settledOnInvoices,
+      bankReceiptsMatched,
+      discrepancy,
+      status,
+      note,
+    };
+  });
+}

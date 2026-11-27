@@ -12,6 +12,7 @@ import {
 import { createSageProvider } from "./provider";
 import { validateFinanceSet } from "../../../lib/check/validate";
 import { answerBrief } from "../../../lib/brief/answer";
+import { momRevenueGrowth, reconcileTopCustomers } from "../../../lib/finance/figures";
 import { emptyHr, type Store } from "../../../lib/store/store";
 import { runSync } from "../../../lib/sync/runSync";
 
@@ -416,5 +417,65 @@ describe("Sage v3.1 Connector", () => {
     expect(software.answer).toContain("Software subscriptions");
     expect(software.answer).toContain("October 2026");
     expect(software.answer).toContain("2 purchase invoice lines");
+  });
+
+  it("11. shares a single in-flight refresh lock across concurrent HTTP 401 responses", async () => {
+    const dir = await makeTempDir();
+    const tokenPath = path.join(dir, "sage-tokens.json");
+    await writeTokensAtomic({ access_token: "expired-tok", refresh_token: "rot-ref-1" }, tokenPath);
+
+    let refreshCalls = 0;
+    const mockFetch: typeof fetch = async (input, init) => {
+      const url = String(input);
+      if (url === "https://oauth.accounting.sage.com/token") {
+        refreshCalls += 1;
+        await new Promise((r) => setTimeout(r, 20));
+        return jsonResponse({ access_token: "fresh-tok", refresh_token: "rot-ref-2", expires_in: 300 });
+      }
+      const auth = (init?.headers as Record<string, string>).Authorization;
+      if (auth === "Bearer expired-tok") {
+        return new Response("Unauthorized", { status: 401 });
+      }
+      return jsonResponse({ $total: 0, $page: 1, $next: null, $back: null, $itemsPerPage: 100, $items: [] });
+    };
+
+    const client = new SageClient({
+      clientId: "cid",
+      clientSecret: "csec",
+      businessId: "biz-1",
+      tokenPath,
+      fetchFn: mockFetch,
+    });
+
+    await Promise.all([client.ledgerAccounts(), client.contacts()]);
+    expect(refreshCalls).toBe(1);
+    const saved = await readTokens(tokenPath);
+    expect(saved?.access_token).toBe("fresh-tok");
+    expect(saved?.refresh_token).toBe("rot-ref-2");
+  });
+
+  it("12. handles zero-activity MoM growth safely and flags cross-entity reconciliation discrepancies", async () => {
+    const provider = createSageProvider(() => new SageClient({ useFixtures: true, fixturesDir: FIXTURES_DIR }));
+    const [, parties, invoices, bankTransactions] = await Promise.all([
+      provider.accounts(),
+      provider.parties(),
+      provider.invoices(),
+      provider.bankTransactions(),
+    ]);
+
+    const zeroPrior = momRevenueGrowth(invoices, "2026-11", "2030-01", "GBP");
+    expect(zeroPrior.current).toBe(17200);
+    expect(zeroPrior.previous).toBe(0);
+    expect(zeroPrior.growthPct).toBeNull();
+    expect(zeroPrior.display).toBe("N/A (prior period GBP 0)");
+
+    const octPrior = momRevenueGrowth(invoices, "2026-11", "2026-10", "GBP");
+    expect(octPrior.growthPct).toBe(11);
+    expect(octPrior.display).toBe("+11%");
+
+    const rec = reconcileTopCustomers(invoices, parties, bankTransactions, 3, "GBP");
+    expect(rec[0]).toMatchObject({ name: "Northgate Analytics", discrepancy: 27000, status: "unallocated_receipt" });
+    expect(rec[1]).toMatchObject({ name: "Pinecrest Health", discrepancy: 0, status: "reconciled" });
+    expect(rec[2]).toMatchObject({ name: "Tolliver & Reed LLP", discrepancy: -3500, status: "missing_receipt" });
   });
 });
