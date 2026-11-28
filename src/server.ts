@@ -345,19 +345,19 @@ function renderHtmlApp(): string {
       </div>
 
       <nav class="flex flex-col px-3 py-3 space-y-1">
-        <button onclick="switchPage('finance')" id="nav-finance" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-900 bg-slate-100/80 font-semibold text-[13px] border border-slate-200/60 transition-all cursor-pointer text-left">
+        <button onclick="switchPage('finance')" id="nav-finance" data-page="finance" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-900 bg-slate-100/80 font-semibold text-[13px] border border-slate-200/60 transition-all cursor-pointer text-left">
           <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[19px]">query_stats</span><span>Finance Overview</span></div>
-          <span class="w-1.5 h-1.5 rounded-full bg-slate-900"></span>
+          <span class="nav-dot w-1.5 h-1.5 rounded-full bg-slate-900"></span>
         </button>
-        <button onclick="switchPage('people')" id="nav-people" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium text-[13px] transition-all cursor-pointer text-left">
+        <button onclick="switchPage('people')" id="nav-people" data-page="people" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium text-[13px] border border-transparent transition-all cursor-pointer text-left">
           <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[19px] text-slate-400">groups</span><span>People &amp; Payroll</span></div>
           <span class="text-[10px] font-mono-code bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-semibold" id="nav-people-count">48</span>
         </button>
-        <button onclick="focusAsk()" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium text-[13px] transition-all cursor-pointer text-left">
+        <button onclick="focusAsk()" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium text-[13px] transition-all cursor-pointer text-left">
           <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[19px] text-slate-400">neurology</span><span>Ask Buki Q&amp;A</span></div>
           <span class="bg-indigo-50 text-indigo-600 border border-indigo-200/60 text-[10px] font-bold px-1.5 py-0.5 rounded-md font-mono-code">BRIEF</span>
         </button>
-        <button onclick="switchPage('runs')" id="nav-runs" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium text-[13px] transition-all cursor-pointer text-left">
+        <button onclick="switchPage('runs')" id="nav-runs" data-page="runs" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium text-[13px] border border-transparent transition-all cursor-pointer text-left">
           <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[19px] text-slate-400">cloud_done</span><span>Sync &amp; Connector</span></div>
           <span class="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-emerald-100"></span>
         </button>
@@ -450,9 +450,9 @@ function renderHtmlApp(): string {
 
         <!-- Mobile Page Switcher -->
         <div class="flex lg:hidden gap-2">
-          <button onclick="switchPage('finance')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Finance</button>
-          <button onclick="switchPage('people')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold">People</button>
-          <button onclick="switchPage('runs')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold">Sync History</button>
+          <button onclick="switchPage('finance')" data-page="finance" class="mobile-tab-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold cursor-pointer">Finance</button>
+          <button onclick="switchPage('people')" data-page="people" class="mobile-tab-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">People</button>
+          <button onclick="switchPage('runs')" data-page="runs" class="mobile-tab-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Sync History</button>
         </div>
 
         <!-- ENDPOINT INSPECTOR PANEL -->
@@ -504,13 +504,13 @@ function renderHtmlApp(): string {
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5" id="preset-chips-row">
               <span class="text-[11px] font-bold text-slate-400 font-mono-code uppercase mr-1">Suggested:</span>
-              <button onclick="askPreset('Who owes us money?')" class="text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-indigo-50/70 hover:bg-indigo-100/70 text-indigo-700 border border-indigo-200/80 font-medium cursor-pointer">Who owes us money?</button>
-              <button onclick="askPreset('What did we spend on software last month?')" class="text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200/80 cursor-pointer">What did we spend on software last month?</button>
-              <button onclick="askPreset('How much cash do we have?')" class="text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200/80 cursor-pointer">How much cash do we have?</button>
-              <button onclick="askPreset('Biggest customers?')" class="text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200/80 cursor-pointer">Biggest customers?</button>
-              <button onclick="askPreset('How many people?')" class="text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200/80 cursor-pointer">How many people?</button>
+              <button data-preset="Who owes us money?" onclick="askPreset('Who owes us money?')" class="preset-chip text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-indigo-50/70 hover:bg-indigo-100/70 text-indigo-700 border border-indigo-200/80 font-medium cursor-pointer">Who owes us money?</button>
+              <button data-preset="What did we spend on software last month?" onclick="askPreset('What did we spend on software last month?')" class="preset-chip text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200/80 cursor-pointer">What did we spend on software last month?</button>
+              <button data-preset="How much cash do we have?" onclick="askPreset('How much cash do we have?')" class="preset-chip text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200/80 cursor-pointer">How much cash do we have?</button>
+              <button data-preset="Biggest customers?" onclick="askPreset('Biggest customers?')" class="preset-chip text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200/80 cursor-pointer">Biggest customers?</button>
+              <button data-preset="How many people?" onclick="askPreset('How many people?')" class="preset-chip text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200/80 cursor-pointer">How many people?</button>
             </div>
 
             <div class="bg-slate-50/80 rounded-xl border border-slate-200/80 p-4 md:p-5 flex flex-col gap-3">
@@ -558,12 +558,12 @@ function renderHtmlApp(): string {
                 <table class="w-full text-left border-collapse">
                   <thead>
                     <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono-code">
-                      <th class="py-3 px-4 md:px-5">Invoice #</th>
-                      <th class="py-3 px-4 md:px-5">Customer</th>
-                      <th class="py-3 px-4 md:px-5 text-right">Total</th>
-                      <th class="py-3 px-4 md:px-5 text-right">Outstanding</th>
-                      <th class="py-3 px-4 md:px-5">Due Date</th>
-                      <th class="py-3 px-4 md:px-5 text-right">Status</th>
+                      <th class="py-3 px-4 md:px-5 whitespace-nowrap">Invoice #</th>
+                      <th class="py-3 px-4 md:px-5 whitespace-nowrap">Customer</th>
+                      <th class="py-3 px-4 md:px-5 text-right whitespace-nowrap">Total</th>
+                      <th class="py-3 px-4 md:px-5 text-right whitespace-nowrap">Outstanding</th>
+                      <th class="py-3 px-4 md:px-5 whitespace-nowrap">Due Date</th>
+                      <th class="py-3 px-4 md:px-5 text-right whitespace-nowrap">Status</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100 text-[12px]" id="invoices-tbody"></tbody>
@@ -617,6 +617,8 @@ function renderHtmlApp(): string {
     let STATE = null;
     let LOADING = false;
     let ERROR = null;
+    let ACTIVE_PAGE = 'finance';
+    let ACTIVE_PRESET = 'Who owes us money?';
     let ACTIVE_FILTER = 'all';
     let SEARCH_TERM = '';
 
@@ -784,38 +786,40 @@ function renderHtmlApp(): string {
       });
 
       document.getElementById('inv-count-pill').textContent = rows.length + ' shown';
-      document.getElementById('invoices-tbody').innerHTML = rows.map(inv => {
-        const initials = inv.customer.split(/\\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-        let badge = '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold font-mono-code uppercase"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>PAID</span>';
-        if (inv.isOverdue) {
-          badge = '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold font-mono-code uppercase"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>OVERDUE</span>';
-        } else if (!inv.dueDate && (inv.status === 'unpaid' || inv.status === 'part_paid')) {
-          badge = '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold font-mono-code uppercase"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>OPEN · NO DUE DATE</span>';
-        } else if (inv.status === 'unpaid' || inv.status === 'part_paid') {
-          badge = '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold font-mono-code uppercase"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>OPEN</span>';
-        }
-        const dueCol = inv.dueDate
-          ? '<div class="font-mono-code font-semibold ' + (inv.isOverdue ? 'text-rose-600' : 'text-slate-800') + '">' + esc(fmtDateShort(inv.dueDate)) + '</div>'
-          : '<div class="font-mono-code text-amber-700 font-semibold">— Absent in Sage</div><div class="text-[10px] font-mono-code text-slate-400">Omitted (never defaulted)</div>';
+      document.getElementById('invoices-tbody').innerHTML = rows.length
+        ? rows.map(inv => {
+          const initials = inv.customer.split(/\\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+          let badge = '<span class="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold font-mono-code uppercase"><span class="w-1.5 h-1.5 shrink-0 rounded-full bg-emerald-500"></span>PAID</span>';
+          if (inv.isOverdue) {
+            badge = '<span class="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold font-mono-code uppercase"><span class="w-1.5 h-1.5 shrink-0 rounded-full bg-rose-500"></span>OVERDUE</span>';
+          } else if (!inv.dueDate && (inv.status === 'unpaid' || inv.status === 'part_paid')) {
+            badge = '<span class="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold font-mono-code uppercase"><span class="w-1.5 h-1.5 shrink-0 rounded-full bg-amber-500"></span>OPEN &middot; NO DUE DATE</span>';
+          } else if (inv.status === 'unpaid' || inv.status === 'part_paid') {
+            badge = '<span class="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold font-mono-code uppercase"><span class="w-1.5 h-1.5 shrink-0 rounded-full bg-indigo-500"></span>OPEN</span>';
+          }
+          const dueCol = inv.dueDate
+            ? '<div class="font-mono-code font-semibold whitespace-nowrap ' + (inv.isOverdue ? 'text-rose-600' : 'text-slate-800') + '">' + esc(fmtDateShort(inv.dueDate)) + '</div>'
+            : '<div class="font-mono-code text-amber-700 font-semibold whitespace-nowrap">— Absent in Sage</div><div class="text-[10px] font-mono-code text-slate-400 whitespace-nowrap">Omitted (never defaulted)</div>';
 
-        return \`
-          <tr class="hover:bg-slate-50/80 transition-colors bg-white">
-            <td class="py-3 px-4 md:px-5 font-mono-code font-bold text-indigo-600">\${esc(inv.number)}</td>
-            <td class="py-3 px-4 md:px-5">
-              <div class="flex items-center gap-2.5">
-                <div class="w-6 h-6 rounded-md bg-indigo-50 text-indigo-700 font-bold text-[10px] flex items-center justify-center font-mono-code border border-indigo-100">\${esc(initials)}</div>
-                <div>
-                  <div class="font-bold text-slate-900">\${esc(inv.customer)}</div>
-                  <div class="text-[11px] text-slate-400 font-mono-code">\${esc(inv.description)}</div>
+          return \`
+            <tr class="hover:bg-slate-50/80 transition-colors bg-white">
+              <td class="py-3 px-4 md:px-5 font-mono-code font-bold text-indigo-600 whitespace-nowrap">\${esc(inv.number)}</td>
+              <td class="py-3 px-4 md:px-5">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-6 h-6 shrink-0 rounded-md bg-indigo-50 text-indigo-700 font-bold text-[10px] flex items-center justify-center font-mono-code border border-indigo-100">\${esc(initials)}</div>
+                  <div>
+                    <div class="font-bold text-slate-900">\${esc(inv.customer)}</div>
+                    <div class="text-[11px] text-slate-400 font-mono-code">\${esc(inv.description)}</div>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="py-3 px-4 md:px-5 text-right font-mono-code font-semibold text-slate-700">\${esc(fmtMoney(inv.currency, inv.total))}</td>
-            <td class="py-3 px-4 md:px-5 text-right font-mono-code font-bold \${inv.isOverdue ? 'text-rose-600' : 'text-slate-900'}">\${esc(fmtMoney(inv.currency, inv.outstanding))}</td>
-            <td class="py-3 px-4 md:px-5">\${dueCol}</td>
-            <td class="py-3 px-4 md:px-5 text-right">\${badge}</td>
-          </tr>\`;
-      }).join('');
+              </td>
+              <td class="py-3 px-4 md:px-5 text-right font-mono-code font-semibold text-slate-700 whitespace-nowrap">\${esc(fmtMoney(inv.currency, inv.total))}</td>
+              <td class="py-3 px-4 md:px-5 text-right font-mono-code font-bold whitespace-nowrap \${inv.isOverdue ? 'text-rose-600' : 'text-slate-900'}">\${esc(fmtMoney(inv.currency, inv.outstanding))}</td>
+              <td class="py-3 px-4 md:px-5">\${dueCol}</td>
+              <td class="py-3 px-4 md:px-5 text-right whitespace-nowrap">\${badge}</td>
+            </tr>\`;
+        }).join('')
+        : '<tr><td colspan="6" class="py-8 px-4 text-center text-xs font-mono-code text-slate-400">No matching invoices found.</td></tr>';
 
       const totalInv = STATE.finance.salesInvoices.reduce((s, i) => s + i.total, 0);
       const totalOverdue = STATE.finance.salesInvoices.filter(i => i.isOverdue).reduce((s, i) => s + i.outstanding, 0);
@@ -983,11 +987,29 @@ function renderHtmlApp(): string {
 
     function renderBrief(res, qText) {
       const q = qText || res.question || '';
+      ACTIVE_PRESET = q;
+      document.querySelectorAll('.preset-chip').forEach(chip => {
+        const isSelected = chip.getAttribute('data-preset') === ACTIVE_PRESET;
+        chip.className = isSelected
+          ? 'preset-chip text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-indigo-50/70 hover:bg-indigo-100/70 text-indigo-700 border border-indigo-200/80 font-medium cursor-pointer'
+          : 'preset-chip text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200/80 cursor-pointer';
+      });
+
       document.getElementById('active-query-text').textContent = 'Query: "' + q + '"';
       document.getElementById('active-answer-text').textContent = res.answer || '';
       const cited = res.cited || {};
-      document.getElementById('active-source-badge').textContent = 'Source: ' + (cited.source ? cited.source.toUpperCase() : 'None');
-      document.getElementById('active-records-badge').textContent = (cited.records || 0) + ' records';
+      const isUnsupported = (res.answer || '').startsWith('Buki cannot answer');
+      const srcBadge = document.getElementById('active-source-badge');
+      const recBadge = document.getElementById('active-records-badge');
+      if (isUnsupported || !cited.source) {
+        srcBadge.classList.add('hidden');
+        recBadge.classList.add('hidden');
+      } else {
+        srcBadge.classList.remove('hidden');
+        recBadge.classList.remove('hidden');
+        srcBadge.textContent = 'Source: ' + cited.source.toUpperCase();
+        recBadge.textContent = (cited.records || 0) + ' records';
+      }
 
       const figs = res.figures || [];
       const primary = figs[0];
@@ -1051,6 +1073,7 @@ function renderHtmlApp(): string {
     }
 
     function switchPage(page) {
+      ACTIVE_PAGE = page;
       if (!STATE) {
         renderGate();
         return;
@@ -1058,6 +1081,18 @@ function renderHtmlApp(): string {
       ['finance', 'people', 'runs'].forEach(p => {
         document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
         document.getElementById('page-' + p).classList.toggle('flex', p === page);
+      });
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const active = btn.getAttribute('data-page') === page;
+        btn.className = active
+          ? 'nav-item flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-900 bg-slate-100/80 font-semibold text-[13px] border border-slate-200/60 transition-all cursor-pointer text-left'
+          : 'nav-item flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium text-[13px] border border-transparent transition-all cursor-pointer text-left';
+      });
+      document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-page') === page;
+        btn.className = active
+          ? 'mobile-tab-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold cursor-pointer'
+          : 'mobile-tab-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer';
       });
       const titles = { finance: 'Finance Overview', people: 'People & Payroll', runs: 'Sync & Connector Health' };
       document.getElementById('page-title').textContent = titles[page];
@@ -1076,6 +1111,7 @@ function renderHtmlApp(): string {
         const data = await res.json();
         STATE = data.state;
         renderAll();
+        switchPage(ACTIVE_PAGE);
         document.getElementById('sync-time-val').textContent = 'Synced just now (OK)';
       } finally {
         icon.classList.remove('animate-spin');
