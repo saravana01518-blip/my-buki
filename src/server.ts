@@ -504,18 +504,6 @@ function renderHtmlApp(): string {
               </div>
             </div>
 
-            <form class="flex flex-col md:flex-row items-stretch gap-2.5" onsubmit="event.preventDefault(); askLive(document.getElementById('buki-query-input').value);">
-              <div class="relative flex-1">
-                <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[20px]">search</span>
-                <input class="w-full pl-11 pr-20 py-2.5 bg-slate-50/70 focus:bg-white border border-slate-200 focus:border-indigo-500 rounded-lg text-slate-900 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-indigo-100 transition-all font-mono-code" id="buki-query-input" placeholder="Ask a financial or people question..." type="text" value="Who owes us money?" />
-                <kbd class="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono-code bg-white text-slate-400 border border-slate-200 px-1.5 py-0.5 rounded font-semibold">↵ Enter</kbd>
-              </div>
-              <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-[12px] font-semibold px-5 py-2.5 rounded-lg flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer">
-                <span class="material-symbols-outlined text-[16px]">bolt</span>
-                Run Query
-              </button>
-            </form>
-
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[11px] font-bold text-slate-400 font-mono-code uppercase mr-1">Suggested:</span>
               <button onclick="askPreset('Who owes us money?')" class="text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-indigo-50/70 hover:bg-indigo-100/70 text-indigo-700 border border-indigo-200/80 font-medium cursor-pointer">Who owes us money?</button>
@@ -1039,13 +1027,11 @@ function renderHtmlApp(): string {
     }
 
     function askPreset(q) {
-      document.getElementById('buki-query-input').value = q;
       askLive(q);
     }
 
     function focusAsk() {
       switchPage('finance');
-      setTimeout(() => document.getElementById('buki-query-input').focus(), 50);
     }
 
     function filterInvoices(status, el) {
